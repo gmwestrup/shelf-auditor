@@ -1,0 +1,11 @@
+# Portainer stack: paste this into Stacks > Add stack > Web editor.
+# Uses the image GitHub builds, so Portainer doesn't need the source code.
+services:
+  shelf-auditor:
+    image: ghcr.io/gmwestrup/shelf-auditor:latest
+    container_name: shelf-auditor
+    ports:
+      - "8710:8710"
+    # environment:
+    #   DASHBOARD_PASSWORD: choose-one
+    restart: unless-stopped

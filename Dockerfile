@@ -1,8 +1,8 @@
 FROM python:3.12-slim
 WORKDIR /app
-RUN pip install --no-cache-dir flask requests
-COPY abs_metadata_cleaner.py .
-ENV HOST=0.0.0.0
-ENV PORT=8710
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY shelf_auditor.py .
+ENV HOST=0.0.0.0 PORT=8710 PYTHONUNBUFFERED=1
 EXPOSE 8710
-CMD ["python", "abs_metadata_cleaner.py"]
+CMD ["python", "shelf_auditor.py"]
