@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+*.spec
 .venv/
 venv/
 
@@ -13,6 +14,8 @@ shelf-auditor-report*.csv
 
 # Local settings and secrets
 .env
+settings.json
+history.db*
 docker/docker-compose.override.yml
 docker/docker-compose.local.yml
 

@@ -13,13 +13,13 @@
   <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-19231F">
   <img alt="Windows" src="https://img.shields.io/badge/windows-supported-19231F">
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-A96A00">
-  <img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-0E6E63">
+  <img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-0E6E63">
 </p>
 
 Checks and tidies the titles, subtitles, authors and series in your
 [Audiobookshelf](https://www.audiobookshelf.org/) library, in your browser.
-You see every change next to the old value, and nothing is written until you
-approve it.
+You see every change next to the old value, nothing is written until you
+approve it, and every change can be undone.
 
 ![Connect, scan, review, apply: only the last step writes to Audiobookshelf](assets/workflow.svg)
 
@@ -31,8 +31,12 @@ approve it.
   "narrated by" notes are taken out of titles
 - **Puts the series where it belongs:** `Dresden Files 03 - Grave Peril`
   becomes *Grave Peril*, with *Dresden Files* #3 in the series field
-- **Checks online:** Audible, then Google Books, then Open Library, with a
+- **Checks online:** Audible, Hardcover, Google Books and Open Library, with a
   match score on each result
+- **Shows everything as Author / Series / Title**
+- **Undo:** put back a whole group of changes or a single book, even weeks later
+- **Remembers** your server, API key and online sources
+- **Your colors:** eight themes, or pick your own five colors
 - **Leaves your files alone:** it changes details in Audiobookshelf only, and
   never moves, renames or tags files
 
@@ -46,16 +50,17 @@ approve it.
 |---|---|---|
 | Where it runs | your PC | your NAS or server |
 | Opens at | `http://127.0.0.1:8710` | `http://<host-ip>:8710` |
-| Setup | Python and one `.bat` file | a Portainer stack or `docker compose` |
+| Setup | one `.exe`, nothing to install | a Portainer stack or `docker compose` |
 
 Both run the same `shelf_auditor.py`. Your library can be anywhere: the app
 only needs to reach your Audiobookshelf server.
 
 ## Install
 
-**Windows:** download `shelf-auditor-windows-v….zip` from
-[Releases](https://github.com/gmwestrup/shelf-auditor/releases) and unzip it.
-Double-click `install-requirements.bat` once, then `ShelfAuditor.pyw`. More in
+**Windows:** download `ShelfAuditor-v….exe` from
+[Releases](https://github.com/gmwestrup/shelf-auditor/releases) and
+double-click it. The exe isn't signed, so Windows may warn you the first time:
+choose **More info > Run anyway**. To run it with Python instead, see
 [`windows/README.md`](windows/README.md).
 
 **Portainer:** paste [`docker/portainer-stack.yml`](docker/portainer-stack.yml)
@@ -81,10 +86,12 @@ python docker/shelf_auditor.py
 ## Usage
 
 1. Enter your Audiobookshelf address and an API key or token from an admin
-   account.
-2. Choose a library, set **Max items** to 25 for a first try, and press
+   account. It is remembered unless you untick the box.
+2. Optional: open **Online sources**, add your free keys, and press **Save and
+   test**.
+3. Choose a library, set **Max items** to 25 for a first try, and press
    **Scan library**.
-3. Look through the tabs:
+4. Look through the tabs:
 
    | Tab | Meaning |
    |---|---|
@@ -94,20 +101,34 @@ python docker/shelf_auditor.py
    | Already clean | Nothing to change |
    | Errors | The item could not be read |
 
-4. Press **Export CSV report** to keep a list of the old values.
 5. Tick what you agree with, press **Apply selected changes**, and confirm.
+6. Changed your mind? Press **Undo these changes**, or open **History & undo**
+   at any time.
+
+### Online sources
+
+| Source | Key | Notes |
+|---|---|---|
+| Audible | none | Best for audiobooks. Choose your country's store |
+| Hardcover | free token, required | Good for series. From [hardcover.app/account/api](https://hardcover.app/account/api) |
+| Google Books | free key, recommended | Without a key Google allows very few questions a day. [Enable the Books API](https://console.cloud.google.com/apis/library/books.googleapis.com), then **Credentials > Create credentials > API key** |
+| Open Library | none | No series |
+
+If a source stops answering during a scan, the page says so.
 
 ## Safety
 
-- **Back up first:** Audiobookshelf > **Settings > Backups**. Shelf Auditor
-  has no undo.
+- **Undo** puts the old title, subtitle, authors and series back. A book that
+  was changed again since then is left alone. For a very large batch, an
+  Audiobookshelf backup (**Settings > Backups**) is still a good idea.
 - **Read the row, not only the score.** Two books in one series can have
   nearly the same title. If the right book isn't found online, its neighbour
   can score above 86%.
 - **Home network only.** Never port-forward it. Set `DASHBOARD_PASSWORD` if
-  others share your network.
-- With the online check on, titles and author names are sent to Audible,
-  Google Books and Open Library. Untick it to keep them private.
+  others share your network: with a saved connection, anyone who can open the
+  page can change your library.
+- With the online check on, titles and author names are sent to the
+  sources you have switched on. Untick it to keep them private.
 
 Details are in [SECURITY.md](SECURITY.md).
 
@@ -115,19 +136,24 @@ Details are in [SECURITY.md](SECURITY.md).
 
 1. The cleanup rules run on the title and authors.
 2. The cleaned title and first author are looked up on Audible. If nothing
-   scores 95% or more, Google Books and then Open Library are asked too.
+   scores 95% or more, Hardcover, Google Books and Open Library are asked in
+   turn.
 3. Each result is scored: 60% for how alike the titles are, 40% for the
    author. The best one wins.
 4. At 86% or more, its title, subtitle, authors and series are proposed.
    Existing series are kept. Author names then go through the same rules, so
    initials stay in one style.
-5. Answers are remembered until the app restarts, so a second scan is faster.
+5. Answers are remembered until the app restarts or you change the sources, so
+   a second scan is faster.
 
 ## Known limitations
 
 - A title like `Catch 22 - Heller` is read as series, number, title.
 - Splitting `Title: Subtitle` doesn't suit every library. Untick it if your
   titles are meant to have colons.
+- Audiobookshelf ignores a change of capitals alone in an author's name
+  ("STEPHEN KING"). Shelf Auditor says so; rename the author in Audiobookshelf.
+- It doesn't rename folders. Audiobookshelf keeps your files where they are.
 - Podcast libraries are not supported.
 
 ## Contributing and security

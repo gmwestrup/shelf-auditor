@@ -7,5 +7,8 @@ COPY shelf_auditor.py ./
 
 EXPOSE 8710
 
-ENV HOST=0.0.0.0 PORT=8710 PYTHONUNBUFFERED=1
+# Saved connection, online sources and undo history
+VOLUME /config
+
+ENV HOST=0.0.0.0 PORT=8710 DATA_DIR=/config PYTHONUNBUFFERED=1
 CMD ["python", "shelf_auditor.py"]

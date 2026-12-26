@@ -7,8 +7,24 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
 ### Added
 
+- **Undo.** Every applied change is recorded with its old values. Put back a
+  whole group or a single book from **History & undo**, or right after applying.
+  A book that was changed again since then is left alone.
+- **Windows exe:** `ShelfAuditor-vX.Y.Z.exe`, nothing to install.
+- **Remembered connection:** the server address and API key are saved, so you
+  don't have to enter them again. **Forget saved key** removes them.
+- **Online sources** panel: switch sources on or off, choose the Audible store,
+  save free keys for Hardcover and Google Books, and test them all with one
+  button.
+- **Hardcover** as an online source, with series and numbers.
+- **Colors:** eight themes or your own five colors, remembered in your browser.
+- The full logo on the home page.
+- A notice when an online source stops answering during a scan. Until now this
+  went unmentioned.
 - Separate `docker/` and `windows/` editions running the same
   `shelf_auditor.py`, byte for byte.
 - Windows launcher `ShelfAuditor.pyw` with a small status window, plus
@@ -23,8 +39,20 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Results, history and the CSV report are laid out as Author / Series / Title.
+- Only the details shown as changed are written, and each book is read back
+  afterwards. A change that Audiobookshelf ignores is now reported as failed.
+- Large batches are written in small groups, with progress.
+- An online source that fails is asked again on the next scan instead of being
+  remembered as "nothing found".
+- Docker keeps its data in the volume `/config`.
+- Error messages are in plain words.
 - The app is served by `waitress` instead of Flask's development server.
 - The Portainer stack uses host networking.
+
+### Security
+
+- Requests that don't come from Shelf Auditor's own page are refused.
 
 ### Removed
 
@@ -69,6 +97,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Authors and series are sent by name only, so Audiobookshelf matches or
   creates them reliably.
 
-[Unreleased]: https://github.com/gmwestrup/shelf-auditor/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/gmwestrup/shelf-auditor/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/gmwestrup/shelf-auditor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/gmwestrup/shelf-auditor/releases/tag/v1.2.0
 [1.1.0]: https://github.com/gmwestrup/shelf-auditor/commit/2028cee0ba226ef035b93c03042e6ad7577d0ba8

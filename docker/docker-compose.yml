@@ -4,7 +4,7 @@
 #     docker compose up -d --build
 # (Portainer stacks have no build folder - use portainer-stack.yml.)
 # No library folders are mounted: the app only talks to the
-# Audiobookshelf API and never needs to see your files.
+# Audiobookshelf API and never needs to see your audiobooks.
 # ============================================================
 services:
   shelf-auditor:
@@ -17,4 +17,12 @@ services:
     # password in a tracked file.
     # environment:
     #   - DASHBOARD_PASSWORD=choose-one
+    volumes:
+      # Saved connection, online sources and undo history. Without this line
+      # they are lost when the container is updated. To keep them in a folder
+      # of yours instead, write /path/to/shelf-auditor-config:/config
+      - shelf-auditor-config:/config
     restart: unless-stopped
+
+volumes:
+  shelf-auditor-config:

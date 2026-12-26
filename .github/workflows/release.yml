@@ -5,10 +5,12 @@ name: Release
 #   (python tools/bump_version.py X.Y.Z), commit, push to main  ->  this workflow:
 #     1. checks both editions and the README badge agree on the version,
 #     2. runs the smoke test,
-#     3. builds shelf-auditor-vX.Y.Z.zip and the -docker- and -windows- zips,
-#     4. creates the GitHub Release + tag vX.Y.Z with the zips attached and the
+#     3. builds and starts ShelfAuditor-vX.Y.Z.exe on Windows, and builds
+#        shelf-auditor-vX.Y.Z.zip and the -docker- and -windows- zips,
+#     4. creates the GitHub Release + tag vX.Y.Z with these attached and the
 #        matching CHANGELOG section as the release notes,
 #     5. starts the Docker image publish for that tag.
+#   Nothing is published unless every step before the release worked.
 #   If release or tag vX.Y.Z already exists, nothing happens - so ordinary pushes are safe.
 #   Run it by hand any time from the Actions tab (Release -> Run workflow).
 
@@ -29,11 +31,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -74,23 +79,86 @@ jobs:
           pip install -r requirements.txt
           python tests/test_smoke.py
 
-      - name: Release notes from CHANGELOG
+      - name: The changelog has a section for this version
         if: steps.v.outputs.exists == 'false'
+        run: python tools/changelog_section.py "${{ steps.v.outputs.version }}" > /dev/null
+
+  exe:
+    needs: check
+    if: needs.check.outputs.exists == 'false'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build the exe
         run: |
-          V="${{ steps.v.outputs.version }}"
+          pip install -r requirements.txt pyinstaller
+          python windows/build_exe.py
+
+      - name: Start the exe and check that it serves the page
+        shell: pwsh
+        run: |
+          $exe = "dist\ShelfAuditor-v${{ needs.check.outputs.version }}.exe"
+          $env:PORT = "18710"
+          $env:DATA_DIR = "$env:RUNNER_TEMP\shelf-auditor"
+          $p = Start-Process -FilePath $exe -PassThru
+          $ok = $false
+          foreach ($i in 1..60) {
+            Start-Sleep -Seconds 1
+            try {
+              $r = Invoke-WebRequest http://127.0.0.1:18710/ -UseBasicParsing
+              if ($r.Content -match "Shelf Auditor v${{ needs.check.outputs.version }}") { $ok = $true; break }
+            } catch {}
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "the exe did not serve the page" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: dist/*.exe
+          if-no-files-found: error
+
+  release:
+    needs: [check, exe]
+    if: needs.check.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+          path: dist
+
+      - name: Release notes from CHANGELOG
+        run: |
           python tools/changelog_section.py "$V" > notes.md
           {
             echo ""
             echo "---"
-            echo "**Downloads:** \`shelf-auditor-windows-v$V.zip\` (Windows PC), \`shelf-auditor-docker-v$V.zip\` (Docker / NAS), \`shelf-auditor-v$V.zip\` (the whole project). Each opens into a \`shelf-auditor\` folder."
+            echo "**Downloads:** \`ShelfAuditor-v$V.exe\` (Windows, nothing to install), \`shelf-auditor-windows-v$V.zip\` (Windows with Python), \`shelf-auditor-docker-v$V.zip\` (Docker / NAS), \`shelf-auditor-v$V.zip\` (the whole project). Each zip opens into a \`shelf-auditor\` folder."
             echo ""
             echo "**Docker image:** \`ghcr.io/${{ github.repository }}:$V\`"
           } >> notes.md
 
       - name: Build the zips
-        if: steps.v.outputs.exists == 'false'
         run: |
-          V="${{ steps.v.outputs.version }}"
           mkdir -p dist
           # Every zip opens into a plain "shelf-auditor" folder (no version in the folder
           # name; the version lives in the zip's file name). No .git folder inside.
@@ -104,17 +172,14 @@ jobs:
           ls -l dist
 
       - name: Create the release
-        if: steps.v.outputs.exists == 'false'
         run: |
-          V="${{ steps.v.outputs.version }}"
-          gh release create "v$V" dist/*.zip \
+          gh release create "v$V" dist/*.exe dist/*.zip \
             --title "Shelf Auditor v$V" \
             --notes-file notes.md \
             --target "$GITHUB_SHA"
 
       - name: Publish the versioned Docker image
-        if: steps.v.outputs.exists == 'false'
         run: |
           # Tags created with the built-in token do not trigger other workflows,
           # so start the image build for the new tag explicitly.
-          gh workflow run docker-publish.yml --ref "v${{ steps.v.outputs.version }}"
+          gh workflow run docker-publish.yml --ref "v$V"

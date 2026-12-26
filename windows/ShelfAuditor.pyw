@@ -6,6 +6,8 @@ Starts the SAME web app the Docker edition runs, locally on your PC
 (http://127.0.0.1:8710), and opens it in your browser. One codebase, one
 interface, every feature. Close the small status window to stop.
 
+This file is also what ShelfAuditor-vX.Y.Z.exe is built from (build_exe.py).
+
 Needs Python 3.9+ and:  pip install flask requests waitress
 (or double-click install-requirements.bat once).
 """
@@ -13,11 +15,14 @@ import os
 import sys
 import time
 import threading
+import urllib.request
 import webbrowser
 import importlib.util
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-os.chdir(HERE)
+FROZEN = getattr(sys, "frozen", False)      # running as the .exe
+HERE = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
+if not FROZEN:
+    os.chdir(HERE)
 sys.path.insert(0, HERE)
 PORT = int(os.environ.get("PORT", "8710"))
 URL = f"http://127.0.0.1:{PORT}"
@@ -34,7 +39,7 @@ def _msg(title, text, error=False):
         print(text)
 
 
-missing = [m for m in ("flask", "requests", "waitress") if importlib.util.find_spec(m) is None]
+missing = [] if FROZEN else [m for m in ("flask", "requests", "waitress") if importlib.util.find_spec(m) is None]
 if missing:
     _msg("Shelf Auditor - setup needed",
          "These Python packages are missing:  " + ", ".join(missing) +
@@ -46,13 +51,40 @@ if missing:
 import shelf_auditor as webapp   # noqa: E402  (the shared web app)
 
 
+def running():
+    """Is Shelf Auditor answering at our address?"""
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        return b"<title>Shelf Auditor" in opener.open(URL, timeout=2).read(4000)
+    except Exception:
+        return False
+
+
+if running():                       # started twice: just show the page again
+    webbrowser.open(URL)
+    sys.exit(0)
+
+webapp.LOOPBACK_ONLY = True
+problem = []
+
+
 def serve():
     from waitress import serve as _serve
-    _serve(webapp.app, host="127.0.0.1", port=PORT, threads=8)
+    try:
+        _serve(webapp.app, host="127.0.0.1", port=PORT, threads=8)
+    except Exception as e:
+        problem.append(e)
 
 
 threading.Thread(target=serve, daemon=True).start()
-time.sleep(0.8)
+for _ in range(50):
+    if problem or running():
+        break
+    time.sleep(0.2)
+if problem or not running():
+    _msg("Shelf Auditor", f"Could not start on port {PORT}. Another program may be using it.\n\n"
+         + (str(problem[0]) if problem else ""), error=True)
+    sys.exit(1)
 webbrowser.open(URL)
 
 # A tiny status window: closing it stops the server.

@@ -7,7 +7,8 @@ workflow skip that version.
 
 Each release has these files attached:
 
-- `shelf-auditor-windows-vX.Y.Z.zip` - the Windows edition
+- `ShelfAuditor-vX.Y.Z.exe` - Windows, nothing to install
+- `shelf-auditor-windows-vX.Y.Z.zip` - the Windows edition for Python
 - `shelf-auditor-docker-vX.Y.Z.zip` - the Docker / NAS edition
 - `shelf-auditor-vX.Y.Z.zip` - the whole project
 
@@ -38,6 +39,7 @@ as `ghcr.io/gmwestrup/shelf-auditor:X.Y.Z`.
 - Both editions and the README badge have the same `X.Y.Z` version
 - `tests/test_smoke.py` passes (this includes: both editions identical)
 - `CHANGELOG.md` has a section for that version (no notes, no release)
+- The exe builds on Windows, starts, and serves the page
 
 If release or tag `vX.Y.Z` already exists the workflow does nothing, so
 ordinary pushes are safe. You can also run it from

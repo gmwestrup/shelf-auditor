@@ -30,7 +30,7 @@ jobs:
       - name: Byte-compile both editions
         run: |
           python -m py_compile docker/shelf_auditor.py
-          python -m py_compile windows/shelf_auditor.py windows/ShelfAuditor.pyw
+          python -m py_compile windows/shelf_auditor.py windows/ShelfAuditor.pyw windows/build_exe.py
           python -m py_compile tools/bump_version.py tools/changelog_section.py
 
       - name: Run smoke test
@@ -61,3 +61,15 @@ jobs:
           "
           python tools/changelog_section.py "$(grep -m1 '^__version__' docker/shelf_auditor.py | sed -E 's/.*"([^"]+)".*/\1/')" > /dev/null
           echo "CHANGELOG has a section for the current version"
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run smoke test on Windows
+        run: python tests/test_smoke.py

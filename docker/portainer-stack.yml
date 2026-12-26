@@ -7,7 +7,7 @@
 #   PORT                 default 8710
 #   DASHBOARD_PASSWORD   asked for in the Connect panel
 # (a $ in the password must be written $$ if you type it in this file)
-# Pin a version by changing :latest to e.g. :1.2.0
+# Pin a version by changing :latest to e.g. :1.3.0
 # To update: Stacks > shelf-auditor > Update the stack, with
 # "Re-pull image" switched on.
 # LAN only, never port-forward.
@@ -20,4 +20,12 @@ services:
     environment:
       - PORT=${PORT:-8710}
       - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD:-}
+    volumes:
+      # Saved connection, online sources and undo history. Without this line
+      # they are lost when the container is updated. To keep them in a folder
+      # of yours instead, write /path/to/shelf-auditor-config:/config
+      - shelf-auditor-config:/config
     restart: unless-stopped
+
+volumes:
+  shelf-auditor-config:

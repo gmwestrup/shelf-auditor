@@ -18,9 +18,9 @@ wrong**. Concretely:
 ## Code contributions
 
 - The whole app is one file, `shelf_auditor.py`: `clean_title` and
-  `clean_authors` (cleanup rules), the three `*_lookup` functions and
+  `clean_authors` (cleanup rules), the `*_lookup` functions and `SOURCES` and
   `_score_candidate` (online matching), `build_proposal` (what is proposed
-  and in which tab), the `/api/...` routes, and `PAGE` (the browser page).
+  and in which tab), `apply_one` and `undo_one`, the `/api/...` routes, and `PAGE` (the browser page).
 - **The copies in `docker/` and `windows/` must stay byte-identical.** Make
   the change once and copy the file to the other folder.
 - Add a case to `tests/test_smoke.py` for any rule or matching change: the
@@ -44,10 +44,14 @@ A contribution must never break these:
 - **Nothing is ticked for the user.**
 - **Files are never touched.** No moving, renaming, tagging or deleting. The
   app changes details through the Audiobookshelf API and nothing else.
-- **Only title, subtitle, authors and series are written.**
+- **Only title, subtitle, authors and series are written**, and only the ones
+  shown as changed.
+- **Old values are stored before anything is written**, and undo never
+  overwrites a newer change.
 - **An online match below 86% never supplies values.** It only marks the
   item for review.
-- **API tokens are never saved or logged.**
+- **Keys are never logged, sent back to the browser, or sent to any address
+  other than their own.** They are saved only when the user asks.
 
 ## What NOT to send
 
