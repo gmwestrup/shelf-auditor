@@ -1,0 +1,23 @@
+# ============================================================
+# SHELF AUDITOR - Portainer stack using the published Docker image
+#   ghcr.io/gmwestrup/shelf-auditor:latest
+# Paste into Portainer: Stacks > Add stack > Web editor.
+#
+# Optional, under "Environment variables":
+#   PORT                 default 8710
+#   DASHBOARD_PASSWORD   asked for in the Connect panel
+# (a $ in the password must be written $$ if you type it in this file)
+# Pin a version by changing :latest to e.g. :1.2.0
+# To update: Stacks > shelf-auditor > Update the stack, with
+# "Re-pull image" switched on.
+# LAN only, never port-forward.
+# ============================================================
+services:
+  shelf-auditor:
+    image: ghcr.io/gmwestrup/shelf-auditor:latest
+    container_name: shelf-auditor
+    network_mode: host
+    environment:
+      - PORT=${PORT:-8710}
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD:-}
+    restart: unless-stopped

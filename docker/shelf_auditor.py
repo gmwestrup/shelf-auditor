@@ -7,18 +7,17 @@ author against Audible, Google Books and Open Library, tidies them up, and
 shows you each proposed change. Nothing is written to your server until you
 review and click Apply. Files on disk are never touched.
 
-    pip install -r requirements.txt
-    python shelf_auditor.py --open        ->  http://localhost:8710
+    pip install flask requests waitress
+    python shelf_auditor.py               ->  http://localhost:8710
+
+The copies in docker/ and windows/ are byte-identical (tests/test_smoke.py checks).
 
 Settings (environment): HOST, PORT, DASHBOARD_PASSWORD
 """
 
 import os
 import re
-import sys
-import threading
 import time
-import webbrowser
 import difflib
 import concurrent.futures
 from urllib.parse import quote
@@ -594,7 +593,7 @@ PAGE = r"""<!doctype html>
     <h2>1 &middot; Connect to your server</h2>
     <div class="row">
       <div class="grow"><label for="absUrl">Server URL</label>
-        <input type="text" id="absUrl" placeholder="http://192.168.1.50:13378" style="width:100%"></div>
+        <input type="text" id="absUrl" placeholder="http://192.168.x.x:13378" style="width:100%"></div>
       <div class="grow"><label for="absToken">API token</label>
         <input type="password" id="absToken" placeholder="paste your API token" style="width:100%"></div>
       <div><label for="dashKey">Dashboard password <span style="font-weight:400">(only if set)</span></label>
@@ -826,7 +825,6 @@ if __name__ == "__main__":
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8710"))
     local = f"http://localhost:{port}" if host in ("127.0.0.1", "0.0.0.0") else f"http://{host}:{port}"
-    print(f"\n  Shelf Auditor v{__version__} - open  {local}\n")
-    if "--open" in sys.argv:
-        threading.Timer(1.5, webbrowser.open, [local]).start()
-    app.run(host=host, port=port, debug=False)
+    print(f"\n  Shelf Auditor v{__version__} - open  {local}\n", flush=True)
+    from waitress import serve
+    serve(app, host=host, port=port, threads=8)

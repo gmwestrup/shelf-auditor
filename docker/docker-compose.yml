@@ -1,0 +1,20 @@
+# ============================================================
+# SHELF AUDITOR - builds the image from this folder:
+#     cd /path/to/shelf-auditor/docker
+#     docker compose up -d --build
+# (Portainer stacks have no build folder - use portainer-stack.yml.)
+# No library folders are mounted: the app only talks to the
+# Audiobookshelf API and never needs to see your files.
+# ============================================================
+services:
+  shelf-auditor:
+    build: .
+    container_name: shelf-auditor
+    ports:
+      - "8710:8710"
+    # Recommended if others share your network. Copy this file to
+    # docker-compose.override.yml (gitignored) rather than putting a real
+    # password in a tracked file.
+    # environment:
+    #   - DASHBOARD_PASSWORD=choose-one
+    restart: unless-stopped

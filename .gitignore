@@ -1,10 +1,27 @@
-.env
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 .venv/
 venv/
+
+# Made while using the app: reports hold titles from your library
 shelf-auditor-report*.csv
+*.log
+
+# Local settings and secrets
+.env
+docker/docker-compose.override.yml
+docker/docker-compose.local.yml
+
+# OS cruft
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Editors
 .vscode/
 .idea/
+*.swp

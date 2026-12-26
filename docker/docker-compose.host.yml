@@ -1,0 +1,19 @@
+# ============================================================
+# HOST-NETWORKING VARIANT
+# Use this when the container runs but http://NAS-IP:8710 is
+# unreachable while `curl http://localhost:8710` works on the NAS.
+#
+#   docker compose -f docker-compose.host.yml up -d --build
+#
+# Needs port 8710 free on the NAS itself; if the log says
+# "address already in use", change PORT below.
+# ============================================================
+services:
+  shelf-auditor:
+    build: .
+    container_name: shelf-auditor
+    network_mode: host
+    environment:
+      - PORT=8710
+      # - DASHBOARD_PASSWORD=choose-one
+    restart: unless-stopped

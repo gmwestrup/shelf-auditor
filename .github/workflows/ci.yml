@@ -1,28 +1,63 @@
-name: Tests
+name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ${{ matrix.os }}
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
-      fail-fast: false
+      fail-fast: false      # one flaky/cancelled job must not cancel the others
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.9", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -r requirements.txt
-      - run: python tests/test_shelf_auditor.py
-        env:
-          PYTHONUTF8: "1"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyyaml
+
+      - name: Byte-compile both editions
+        run: |
+          python -m py_compile docker/shelf_auditor.py
+          python -m py_compile windows/shelf_auditor.py windows/ShelfAuditor.pyw
+          python -m py_compile tools/bump_version.py tools/changelog_section.py
+
+      - name: Run smoke test
+        run: python tests/test_smoke.py
+
+      - name: Validate compose files
+        run: |
+          python -c "
+          import yaml, glob
+          for f in glob.glob('docker/*.yml'):
+              d = yaml.safe_load(open(f, encoding='utf-8'))
+              assert 'shelf-auditor' in d['services'], f
+              print(f, 'OK')
+          "
+
+      - name: Validate workflows, version consistency and changelog
+        run: |
+          python -c "
+          import yaml, glob, re
+          for f in glob.glob('.github/workflows/*.yml'):
+              yaml.safe_load(open(f, encoding='utf-8')); print(f, 'OK')
+          read = lambda p: open(p, encoding='utf-8').read()
+          v = lambda p: re.search(r'^__version__ = \"([^\"]+)\"', read(p), re.M).group(1)
+          badge = re.search(r'badge/version-([^-]+)-', read('README.md')).group(1)
+          found = {'docker': v('docker/shelf_auditor.py'), 'windows': v('windows/shelf_auditor.py'), 'README badge': badge}
+          assert len(set(found.values())) == 1, found
+          print('version', badge, 'matches everywhere')
+          "
+          python tools/changelog_section.py "$(grep -m1 '^__version__' docker/shelf_auditor.py | sed -E 's/.*"([^"]+)".*/\1/')" > /dev/null
+          echo "CHANGELOG has a section for the current version"

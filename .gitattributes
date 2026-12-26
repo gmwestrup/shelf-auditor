@@ -1,4 +1,8 @@
-* text=auto eol=lf
+* text=auto
+*.py text eol=lf
+*.pyw text eol=lf
+*.yml text eol=lf
+*.svg text eol=lf
 *.bat text eol=crlf
 *.png binary
 *.ico binary

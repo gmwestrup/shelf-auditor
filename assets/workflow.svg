@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-label="Shelf Auditor workflow" font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>Shelf Auditor workflow: connect, scan, review, apply</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5C6862"/></marker><marker id="w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#93312B"/></marker></defs>
+<rect width="960" height="330" rx="14" fill="#EEF1ED"/>
+<rect x="30" y="36" width="195" height="112" rx="10" fill="#fff" stroke="#CBD3CD" stroke-width="1.5"/>
+<text x="127" y="70" font-size="17" font-weight="700" fill="#19231F" text-anchor="middle">1. Connect</text>
+<text x="127" y="97" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">Your server address</text>
+<text x="127" y="117" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">and an API key</text>
+<path d="M228 92H261" stroke="#5C6862" stroke-width="2" marker-end="url(#a)"/>
+<rect x="265" y="36" width="195" height="112" rx="10" fill="#fff" stroke="#CBD3CD" stroke-width="1.5"/>
+<text x="362" y="70" font-size="17" font-weight="700" fill="#19231F" text-anchor="middle">2. Scan</text>
+<text x="362" y="97" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">Cleanup rules, then</text>
+<text x="362" y="117" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">an online check</text>
+<path d="M463 92H496" stroke="#5C6862" stroke-width="2" marker-end="url(#a)"/>
+<rect x="500" y="36" width="195" height="112" rx="10" fill="#fff" stroke="#CBD3CD" stroke-width="1.5"/>
+<text x="597" y="70" font-size="17" font-weight="700" fill="#19231F" text-anchor="middle">3. Review</text>
+<text x="597" y="97" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">Old and new values,</text>
+<text x="597" y="117" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">source and score</text>
+<path d="M698 92H731" stroke="#5C6862" stroke-width="2" marker-end="url(#a)"/>
+<rect x="735" y="36" width="195" height="112" rx="10" fill="#fff" stroke="#93312B" stroke-width="2.5"/>
+<text x="832" y="70" font-size="17" font-weight="700" fill="#93312B" text-anchor="middle">4. Apply</text>
+<text x="832" y="97" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">Only the rows</text>
+<text x="832" y="117" font-size="14" font-weight="400" fill="#5C6862" text-anchor="middle">you ticked</text>
+<rect x="265" y="226" width="195" height="74" rx="10" fill="#fff" stroke="#CBD3CD" stroke-width="1.5" stroke-dasharray="5 4"/><text x="362" y="256" font-size="13.5" font-weight="600" fill="#19231F" text-anchor="middle">Audible, Google Books,</text><text x="362" y="276" font-size="13.5" font-weight="600" fill="#19231F" text-anchor="middle">Open Library (optional)</text>
+<path d="M362 152V222" stroke="#5C6862" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/><text x="374" y="192" font-size="12.5" font-weight="400" fill="#5C6862" text-anchor="start">title and author</text>
+<rect x="735" y="226" width="195" height="74" rx="10" fill="#19231F"/><text x="832" y="258" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Audiobookshelf</text><text x="832" y="279" font-size="12.5" font-weight="400" fill="#C9D5CE" text-anchor="middle">files are never touched</text>
+<path d="M832 152V222" stroke="#93312B" stroke-width="2.5" marker-end="url(#w)"/><text x="822" y="192" font-size="12.5" font-weight="600" fill="#93312B" text-anchor="end">the only step that writes</text>
+</svg>
