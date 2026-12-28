@@ -7,6 +7,11 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Python 3.10 is now the oldest version that is tested and supported (was 3.9).
+  The exe and the Docker image are not affected.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

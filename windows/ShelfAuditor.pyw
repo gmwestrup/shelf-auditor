@@ -8,7 +8,7 @@ interface, every feature. Close the small status window to stop.
 
 This file is also what ShelfAuditor-vX.Y.Z.exe is built from (build_exe.py).
 
-Needs Python 3.9+ and:  pip install flask requests waitress
+Needs Python 3.10+ and:  pip install flask requests waitress
 (or double-click install-requirements.bat once).
 """
 import os

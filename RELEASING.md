@@ -45,7 +45,7 @@ If release or tag `vX.Y.Z` already exists the workflow does nothing, so
 ordinary pushes are safe. You can also run it from
 **Actions > Release > Run workflow**.
 
-The separate *CI* workflow runs the tests on Python 3.9 and 3.12 for every
+The separate *CI* workflow runs the tests on Python 3.10 and 3.12 for every
 push and pull request.
 
 ## One-time settings on github.com

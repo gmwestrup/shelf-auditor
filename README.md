@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0E6E63"></a>
-  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-19231F">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-19231F">
   <img alt="Docker ready" src="https://img.shields.io/badge/docker-ready-19231F">
   <img alt="Windows" src="https://img.shields.io/badge/windows-supported-19231F">
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-A96A00">

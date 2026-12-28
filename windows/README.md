@@ -16,7 +16,7 @@ Your connection, online sources and undo history are kept in
 
 ## With Python instead
 
-1. Install Python 3.9+ from [python.org](https://www.python.org/downloads/).
+1. Install Python 3.10+ from [python.org](https://www.python.org/downloads/).
    Tick **"Add Python to PATH"** during install.
 2. Double-click `install-requirements.bat` (installs `flask`, `requests` and
    `waitress`, the only three packages needed).
